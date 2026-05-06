@@ -3,23 +3,21 @@ session_start();
 include "koneksi.php";
 
 if (isset($_POST['username'])) {
-    $user = $_POST['username'];
-    $pass = $_POST['password'];
+    $user = mysqli_real_escape_string($conn, $_POST['username']);
+    $pass = mysqli_real_escape_string($conn, $_POST['password']);
 
     $data = mysqli_query($conn, "SELECT * FROM users WHERE username='$user' AND password='$pass'");
-    $cek = mysqli_num_rows($data);
 
-    if ($cek > 0) {
+    if (mysqli_num_rows($data) > 0) {
         $d = mysqli_fetch_assoc($data);
-        $_SESSION['role'] = $d['role'];
+        $_SESSION['role']    = $d['role'];
+        $_SESSION['user_id'] = $d['id_user'];
+        $_SESSION['username']= $d['username'];
 
-        if ($d['role'] == 'admin') {
-            header("location:admin.php");
-        } else {
-            header("location:kasir.php");
-        }
+        header("location:" . ($d['role'] == 'admin' ? 'admin.php' : 'kasir.php'));
     } else {
-        echo "Login gagal";
+        header("location:login.php?error=1");
     }
+    exit;
 }
 ?>
